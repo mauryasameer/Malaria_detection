@@ -1,0 +1,2 @@
+# Colab supplies a matched CUDA build of torch and torchvision.
+pillow>=10.0
