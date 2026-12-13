@@ -1,12 +1,14 @@
 # malaria_detection/train.py
 import argparse
 import json
+import logging
 from pathlib import Path
 
 import torch
 from torch import nn, optim
 
 from malaria_detection.dataset import build_dataloaders, build_datasets
+from malaria_detection.download import download_dataset
 from malaria_detection.model import build_model
 
 
@@ -86,10 +88,16 @@ def train_model(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train the malaria cell classifier")
     parser.add_argument("--data-dir", required=True, help="Path to ImageFolder-structured dataset")
+    parser.add_argument("--download", action="store_true", help="Download the NIH dataset if --data-dir is missing")
     parser.add_argument("--output-dir", default="outputs", help="Where to save checkpoint + metrics")
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--lr", type=float, default=1e-4)
     args = parser.parse_args()
+
+    data_path = Path(args.data_dir)
+    if args.download and not data_path.exists():
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        download_dataset(data_path)
 
     train_model(args.data_dir, args.output_dir, epochs=args.epochs, batch_size=args.batch_size, lr=args.lr)

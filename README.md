@@ -71,11 +71,25 @@ quick exploratory data analysis (class balance, sample images, image-size
 stats), trains the model, and lets you download the resulting `model.pt` +
 `metrics.json`.
 
-Or train locally once you have the dataset extracted to `data/cell_images/`:
+To train locally, download the dataset first.
 
 ```bash
+python -m malaria_detection.download --data-dir data/cell_images
 python -m malaria_detection.train --data-dir data/cell_images --output-dir outputs --epochs 10
 ```
+
+With [phantomgpu](https://github.com/mauryasameer/phantomgpu) (v0.2, in development),
+a Colab GPU runtime downloads the dataset, trains, and returns the checkpoint and
+metrics to your machine:
+
+```bash
+phantomgpu run --gpu t4 -m --requirements requirements-colab.txt --exclude 'data/**' \
+  --fetch outputs malaria_detection.train -- \
+  --data-dir data/cell_images --output-dir outputs --epochs 10 --download
+```
+
+The Colab requirements use the runtime's preinstalled CUDA builds of PyTorch
+and torchvision.
 
 ## Project structure
 
